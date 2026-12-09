@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen
+
+      - name: Check linting
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Run unit tests
+        run: uv run pytest tests/
+
+      - name: Run notebooks
+        shell: bash
+        run: |
+          if compgen -G "examples/*.ipynb" > /dev/null; then
+            uv run pytest --nbmake examples/
+          else
+            echo "No notebooks in examples/ yet; skipping notebook execution."
+          fi
