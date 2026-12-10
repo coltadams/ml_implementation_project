@@ -95,9 +95,15 @@ class TestNNHelpers(unittest.TestCase):
         self.assertEqual(validate_hidden_layers([16, 8]), (16, 8))
         self.assertEqual(validate_hidden_layers((np.int64(4), 2)), (4, 2))
 
-        for invalid in ("16", b"16", 16, (0, 8), (-4, 2), (True, 4), (4.5,)):
+        # Wrong container types -> TypeError
+        for invalid_container in ("16", b"16", 16):
+            with self.assertRaises(TypeError):
+                validate_hidden_layers(invalid_container)
+
+        # Invalid layer widths inside a list/tuple -> ValueError
+        for invalid_widths in ((0, 8), (-4, 2), (True, 4), (4.5,)):
             with self.assertRaises(ValueError):
-                validate_hidden_layers(invalid)
+                validate_hidden_layers(invalid_widths)
 
     def test_validate_feature_matrix(self) -> None:
         X = validate_feature_matrix([[1, 2], [3, 4]], expected_features=2)
