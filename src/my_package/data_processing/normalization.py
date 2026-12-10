@@ -25,9 +25,7 @@ def normalize_data(X: np.ndarray) -> np.ndarray:
     """
     X_arr = np.asarray(X, dtype=float)
     if X_arr.ndim != 2 or X_arr.shape[0] == 0 or X_arr.shape[1] == 0:
-        raise ValueError(
-            "X must be a nonempty 2D array with at least one feature."
-        )
+        raise ValueError("X must be a nonempty 2D array with at least one feature.")
     if not np.isfinite(X_arr).all():
         raise ValueError("X must contain only finite values.")
 
