@@ -18,7 +18,7 @@ def normalize_data(X: np.ndarray) -> np.ndarray:
         Standardized feature matrix of shape (n_samples, n_features).
 
     Raises
-    ------
+
     ValueError
         If ``X`` is not a nonempty 2D array with at least one feature, or if
         it contains non-finite values.
