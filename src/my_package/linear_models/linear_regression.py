@@ -2,7 +2,7 @@ import numpy as np
 
 
 class LinearRegression:
-    def __init__(self, epochs: int = 250, learning_rate: float = 0.01) -> None:
+    def __init__(self, epochs: int = 1000, learning_rate: float = 0.02) -> None:
         """Initialize a linear regression model.
 
         Parameters

@@ -1406,6 +1406,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "ipykernel" },
     { name = "jupyter" },
     { name = "nbmake" },
     { name = "pytest" },
@@ -1423,6 +1424,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "jupyter", specifier = ">=1.1.1" },
     { name = "nbmake", specifier = ">=1.5.5" },
     { name = "pytest", specifier = ">=9.2.0" },
