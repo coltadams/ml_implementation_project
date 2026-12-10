@@ -293,7 +293,11 @@ class LogisticRegression:
             loss_history.append(current_loss)
             n_iter = epoch
 
-            if self.tol > 0.0 and epoch > 1 and abs(loss_history[-2] - current_loss) < self.tol:
+            if (
+                self.tol > 0.0
+                and epoch > 1
+                and abs(loss_history[-2] - current_loss) < self.tol
+            ):
                 break
 
         # Store fitted state explicitly and atomically
