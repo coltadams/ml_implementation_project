@@ -17,6 +17,7 @@ from .log_reg_utils import (
     validate_random_state,
 )
 
+
 class LogisticRegression:
     """Binary Logistic Regression classifier using batch or mini-batch gradient descent.
 
@@ -292,9 +293,8 @@ class LogisticRegression:
             loss_history.append(current_loss)
             n_iter = epoch
 
-            if self.tol > 0.0 and epoch > 1:
-                if abs(loss_history[-2] - current_loss) < self.tol:
-                    break
+            if self.tol > 0.0 and epoch > 1 and abs(loss_history[-2] - current_loss) < self.tol:
+                break
 
         # Store fitted state explicitly and atomically
         self.coef_ = weights

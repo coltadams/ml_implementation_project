@@ -12,7 +12,9 @@ class NotFittedError(ValueError):
     """Exception raised when an estimator method is called before fitting."""
 
 
-def check_is_fitted(estimator: Any, attributes: tuple[str, ...] = ("is_fitted_",)) -> None:
+def check_is_fitted(
+    estimator: Any, attributes: tuple[str, ...] = ("is_fitted_",)
+) -> None:
     """Verify that an estimator has been fitted before inference.
 
     Parameters
@@ -64,7 +66,9 @@ def validate_random_state(
         return np.random.default_rng()
     if isinstance(random_state, np.random.Generator):
         return random_state
-    if isinstance(random_state, (int, np.integer)) and not isinstance(random_state, bool):
+    if isinstance(random_state, (int, np.integer)) and not isinstance(
+        random_state, bool
+    ):
         return np.random.default_rng(int(random_state))
     raise TypeError(
         "random_state must be None, an integer, or a numpy.random.Generator; "
@@ -102,7 +106,9 @@ def validate_features(
     try:
         X_arr = np.asarray(X, dtype=np.float64)
     except (TypeError, ValueError) as exc:
-        raise TypeError("X must contain numeric values convertible to float64.") from exc
+        raise TypeError(
+            "X must contain numeric values convertible to float64."
+        ) from exc
 
     if X_arr.ndim != 2:
         raise ValueError(
@@ -233,7 +239,9 @@ def binary_cross_entropy_with_logits(
 
     which avoids ``log(0)`` and overflow without probability clipping.
     """
-    losses = np.maximum(logits, 0.0) - logits * y_true + np.log1p(np.exp(-np.abs(logits)))
+    losses = (
+        np.maximum(logits, 0.0) - logits * y_true + np.log1p(np.exp(-np.abs(logits)))
+    )
     return float(np.mean(losses))
 
 

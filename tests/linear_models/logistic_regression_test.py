@@ -5,8 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from my_package.linear_models.logistic_regression import LogisticRegression
-
 from my_package.linear_models.log_reg_utils import (
     NotFittedError,
     accuracy_score,
@@ -15,7 +13,7 @@ from my_package.linear_models.log_reg_utils import (
     sigmoid,
     validate_random_state,
 )
-
+from my_package.linear_models.logistic_regression import LogisticRegression
 
 # ---------------------------------------------------------------------------
 # 1. Core computation unit tests
@@ -39,7 +37,9 @@ def test_sigmoid_is_numerically_stable_at_extremes() -> None:
     assert np.allclose(probs, np.array([0.0, 0.0, 1.0, 1.0]))
 
 
-def test_binary_cross_entropy_with_logits_matches_probability_form_and_is_stable() -> None:
+def test_binary_cross_entropy_with_logits_matches_probability_form_and_is_stable() -> (
+    None
+):
     y_true = np.array([0.0, 1.0, 0.0, 1.0])
     logits = np.array([-1.5, 2.0, 0.25, -0.75])
 
@@ -116,7 +116,7 @@ def test_single_gradient_descent_step_matches_hand_calculation() -> None:
 
     expected_w = np.array([0.25, 0.25])
     expected_b = 0.0
-    logits_after = X @ expected_w + expected_b  # [0.75, -0.25]
+    X @ expected_w + expected_b  # [0.75, -0.25]
     expected_loss = float(
         np.mean(np.log1p(np.exp(-np.array([0.75, 0.25]))))
         + 0.5 * 0.2 * np.dot(expected_w, expected_w)
@@ -182,8 +182,12 @@ def test_l2_regularization_shrinks_weight_norm() -> None:
     X = np.array([[-2.0, 0.5], [-1.0, -0.5], [1.0, 0.5], [2.0, -0.5]])
     y = np.array([0, 0, 1, 1])
 
-    unreg = LogisticRegression(learning_rate=0.2, max_iter=500, l2_reg=0.0, tol=0.0).fit(X, y)
-    reg = LogisticRegression(learning_rate=0.2, max_iter=500, l2_reg=1.0, tol=0.0).fit(X, y)
+    unreg = LogisticRegression(
+        learning_rate=0.2, max_iter=500, l2_reg=0.0, tol=0.0
+    ).fit(X, y)
+    reg = LogisticRegression(learning_rate=0.2, max_iter=500, l2_reg=1.0, tol=0.0).fit(
+        X, y
+    )
 
     assert unreg.coef_ is not None and reg.coef_ is not None
     assert np.linalg.norm(reg.coef_) < np.linalg.norm(unreg.coef_)
@@ -256,9 +260,9 @@ def test_custom_threshold_changes_predicted_classes() -> None:
     X = np.zeros((4, 1))
     y = np.array([0, 1, 1, 1])  # converges to P(y=1) = 0.75
 
-    low_thresh = LogisticRegression(
-        learning_rate=0.5, max_iter=500, threshold=0.5
-    ).fit(X, y)
+    low_thresh = LogisticRegression(learning_rate=0.5, max_iter=500, threshold=0.5).fit(
+        X, y
+    )
     high_thresh = LogisticRegression(
         learning_rate=0.5, max_iter=500, threshold=0.9
     ).fit(X, y)
@@ -312,14 +316,14 @@ def test_random_init_and_minibatch_are_deterministic_for_same_seed() -> None:
     )
     y = np.array([0] * 30 + [1] * 30)
 
-    params = dict(
-        learning_rate=0.05,
-        max_iter=50,
-        l2_reg=0.01,
-        tol=0.0,
-        batch_size=16,
-        init="random",
-    )
+    params = {
+        "learning_rate": 0.05,
+        "max_iter": 50,
+        "l2_reg": 0.01,
+        "tol": 0.0,
+        "batch_size": 16,
+        "init": "random",
+    }
 
     m1 = LogisticRegression(**params, random_state=123).fit(X, y)
     m2 = LogisticRegression(**params, random_state=123).fit(X, y)
