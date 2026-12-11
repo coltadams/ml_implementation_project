@@ -4,7 +4,6 @@
 
  uci_wilt_testing and uci_wilt_training - UC Irvine wilt dataset in their public machine learning repository. Each row in the UCI Wilt dataset represents a segmented patch of pixels from high-resolution QuickBird satellite imagery used to detect diseased trees. Downloaded from https://archive.ics.uci.edu/dataset/285/wilt
 
- apple_quality - From Kaggle's Apple Quality dataset, which was downloaded from a public GitHub repository: https://github.com/faris771/Apple_Quality_Classifier/blob/master/dataset/apple_quality.csv
-
-This dataset records seven metrics for every apple, along with an index. The metrics are `Size`, `Weight`, `Sweetness`, `Crunchiness`, `Juiciness`, `Ripeness`, and `Acidity`. Alongside these metrics, each apple is classified simply as 'good' or 'bad.'
+ apple_quality - From Kaggle's Apple Quality dataset, which was downloaded from a public GitHub repository: https://github.com/faris771/Apple_Quality_Classifier/blob/master/dataset/apple_quality.csv 
+ This dataset records seven metrics for every apple, along with an index. The metrics are `Size`, `Weight`, `Sweetness`, `Crunchiness`, `Juiciness`, `Ripeness`, and `Acidity`. Alongside these metrics, each apple is classified simply as 'good' or 'bad.'
 
