@@ -6,10 +6,7 @@ import unittest
 
 import numpy as np
 
-try:
-    from my_package.cart.cart import ClassificationTree, RegressionTree
-except ImportError:
-    from cart import ClassificationTree, RegressionTree
+from my_package.trees.cart import ClassificationTree, RegressionTree
 
 
 class TestCARTValidation(unittest.TestCase):
@@ -34,14 +31,18 @@ class TestCARTValidation(unittest.TestCase):
     def test_init_invalid_hyperparameters_raise_value_error(self) -> None:
         for cls in (RegressionTree, ClassificationTree):
             for bad_depth in (-1, -10, True, False, 2.5, "5", None, [3]):
-                with self.subTest(cls=cls.__name__, max_depth=bad_depth):
-                    with self.assertRaises(ValueError):
-                        cls(max_depth=bad_depth)
+                with (
+                    self.subTest(cls=cls.__name__, max_depth=bad_depth),
+                    self.assertRaises(ValueError),
+                ):
+                    cls(max_depth=bad_depth)
 
             for bad_split in (1, 0, -3, True, False, 2.5, "2", None, [2]):
-                with self.subTest(cls=cls.__name__, min_samples_split=bad_split):
-                    with self.assertRaises(ValueError):
-                        cls(min_samples_split=bad_split)
+                with (
+                    self.subTest(cls=cls.__name__, min_samples_split=bad_split),
+                    self.assertRaises(ValueError),
+                ):
+                    cls(min_samples_split=bad_split)
 
     def test_untrained_model_errors(self) -> None:
         X = np.array([[1.0, 2.0], [3.0, 4.0]])
@@ -74,9 +75,11 @@ class TestCARTValidation(unittest.TestCase):
         for cls in (RegressionTree, ClassificationTree):
             tree = cls()
             for X_bad, y_bad in invalid_inputs:
-                with self.subTest(cls=cls.__name__, X=X_bad):
-                    with self.assertRaises(ValueError):
-                        tree.train(X_bad, y_bad)
+                with (
+                    self.subTest(cls=cls.__name__, X=X_bad),
+                    self.assertRaises(ValueError),
+                ):
+                    tree.train(X_bad, y_bad)
 
     def test_train_invalid_targets(self) -> None:
         X = np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]])
@@ -89,9 +92,11 @@ class TestCARTValidation(unittest.TestCase):
             np.array([1.0, np.inf, 3.0]),  # Inf
             ["a", "b", "c"],  # non-numeric for regression
         ):
-            with self.subTest(model="RegressionTree", y=y_bad):
-                with self.assertRaises(ValueError):
-                    reg.train(X, y_bad)
+            with (
+                self.subTest(model="RegressionTree", y=y_bad),
+                self.assertRaises(ValueError),
+            ):
+                reg.train(X, y_bad)
 
         clf = ClassificationTree()
         for y_bad in (
@@ -102,9 +107,11 @@ class TestCARTValidation(unittest.TestCase):
             np.array(["a", None, "b"], dtype=object),  # None in object array
             np.array(["a", np.nan, "b"], dtype=object),  # NaN in object array
         ):
-            with self.subTest(model="ClassificationTree", y=y_bad):
-                with self.assertRaises(ValueError):
-                    clf.train(X, y_bad)
+            with (
+                self.subTest(model="ClassificationTree", y=y_bad),
+                self.assertRaises(ValueError),
+            ):
+                clf.train(X, y_bad)
 
     def test_predict_and_score_input_errors(self) -> None:
         X_train = np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [2.0, 2.0, 2.0]])
@@ -252,9 +259,7 @@ class TestClassificationTree(unittest.TestCase):
         self.assertEqual(clf._calculate_gini(np.array([])), 0.0)
         self.assertEqual(clf._calculate_gini(np.array(["a", "a", "a"])), 0.0)
         self.assertAlmostEqual(clf._calculate_gini(np.array(["a", "b"])), 0.5)
-        self.assertAlmostEqual(
-            clf._calculate_gini(np.array([0, 1, 2, 3])), 0.75
-        )
+        self.assertAlmostEqual(clf._calculate_gini(np.array([0, 1, 2, 3])), 0.75)
 
     def test_exact_single_split_and_classes_defensive_copy(self) -> None:
         X = np.array([[0.0, 1.0], [1.0, 2.0], [5.0, 1.0], [6.0, 2.0]])
@@ -359,7 +364,9 @@ class TestClassificationTree(unittest.TestCase):
         # Retrain with new feature width and class labels
         c1.train([[0.0, 0.0, 0.0], [5.0, 5.0, 5.0]], ["x", "y"])
         self.assertEqual(list(c1.classes_), ["x", "y"])
-        self.assertEqual(list(c1.predict([[0.0, 0.0, 0.0], [4.9, 5.0, 5.0]])), ["x", "y"])
+        self.assertEqual(
+            list(c1.predict([[0.0, 0.0, 0.0], [4.9, 5.0, 5.0]])), ["x", "y"]
+        )
         with self.assertRaises(ValueError):
             c1.predict(X_test)
 

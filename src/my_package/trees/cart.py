@@ -91,7 +91,9 @@ class RegressionTree(_BaseDecisionTree):
             return 0.0
         return float(np.var(y))
 
-    def _best_split(self, X: np.ndarray, y: np.ndarray) -> tuple[int | None, float | None]:
+    def _best_split(
+        self, X: np.ndarray, y: np.ndarray
+    ) -> tuple[int | None, float | None]:
         """Finds the feature and threshold that maximize variance reduction.
 
         Parameters
@@ -253,8 +255,7 @@ class ClassificationTree(_BaseDecisionTree):
         if y_arr.dtype.kind in {"f", "c"} and not np.isfinite(y_arr).all():
             raise ValueError("y must contain only finite values")
         if y_arr.dtype == object and any(
-            val is None or (isinstance(val, float) and np.isnan(val))
-            for val in y_arr
+            val is None or (isinstance(val, float) and np.isnan(val)) for val in y_arr
         ):
             raise ValueError("y must not contain None or NaN values")
         return y_arr
@@ -265,9 +266,11 @@ class ClassificationTree(_BaseDecisionTree):
             return 0.0
         _, counts = np.unique(y, return_counts=True)
         probs = counts / len(y)
-        return float(1.0 - np.sum(probs ** 2))
+        return float(1.0 - np.sum(probs**2))
 
-    def _best_split(self, X: np.ndarray, y: np.ndarray) -> tuple[int | None, float | None]:
+    def _best_split(
+        self, X: np.ndarray, y: np.ndarray
+    ) -> tuple[int | None, float | None]:
         """Finds the feature and threshold that maximize Gini impurity reduction.
 
         Parameters
