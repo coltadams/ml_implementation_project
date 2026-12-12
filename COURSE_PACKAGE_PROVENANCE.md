@@ -2,9 +2,9 @@
 
 ## Reviewed dependency
 
-- Release tag: `v1.0.1`
-- Git commit: `240659d6032af66b639f95faedf2d658044f520c`
-- Lockfile revision: `b2273932b739516263e4fe78fd6d3db54d0530cb` (`uv.lock`)
+- Release tag: `v1.0.3`
+- Git commit: `2911c9c14c0b4174f5451c16ac1d8fee226f3eb8`
+- Lockfile revision: `0e481f42ca1b21aae8f49069a2d178c11448be9e` (`uv.lock`)
 
 ## Shared components used
 
@@ -16,16 +16,22 @@ I did not use any `rice_dsm` components
 
 ## Reproducibility statement
 
-Create a clean environment and install the exact locked dependencies from the repository root:
+To recreate the exact locked environment from a clean checkout of this repository, run:
 
 ```bash
 uv sync --frozen
 ```
 
-Verify the resolved package version and exact Git commit SHA:
+To verify the resolved package version and exact Git commit SHA in the installed environment, run:
 
 ```bash
-uv run python -c "import importlib.metadata as m; d = m.distribution('my_package'); print('Version:', d.version); print('Direct URL:', d.read_text('direct_url.json'))"
+uv run python -c "import importlib.metadata as m; [print(d.metadata['Name'], d.version, d.read_text('direct_url.json')) for d in m.distributions() if d.read_text('direct_url.json')]"
 ```
 
-The `direct_url.json` output confirms both the `requested_revision` (release tag) and the 40-character `commit_id` matching the reviewed dependency above.
+The `direct_url.json` output confirms the pinned release tag (`requested_revision`) and the 40-character commit SHA (`commit_id`) matching the reviewed dependency recorded above.
+
+To verify that all tests pass in the synced environment, run:
+
+```bash
+uv run pytest -v
+```
