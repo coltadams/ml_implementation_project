@@ -58,16 +58,13 @@ Core runtime and notebook dependencies typically include `numpy`, `pandas`, `mat
 Run the full unit test suite from the repository root:
 
 ```bash
-python -m unittest discover -s tests -p "*_test.py" -v
+uv run pytest -v
 ```
-
-*(If your test files follow `test_*.py` or you use `pytest`, run `pytest -v` instead.)* `[Confirm: test file naming and runner]`
 
 Run a single algorithm's test module:
 
 ```bash
-python -m unittest tests/pca_test.py -v
-python -m unittest tests/dbscan_test.py -v
+uv run pytest -v tests/clustering/dbscan_test.py
 ```
 
 ---
