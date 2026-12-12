@@ -14,3 +14,5 @@ https://www.hindawi.com/journals/mpe/2021/4793293/
 
 **wine_quality_white** - This dataset contains just under 5000 variations of Portuguese "Vinho Verde" white wine. For each wine, attributes like acidity, alcohol content, residual sugar, and free sulfur dioxide are recorded, along with an overall "quality" metric. This was downloaded from the publicly available UC Irvine ML repository
 https://archive.ics.uci.edu/dataset/186/wine+quality
+
+**wine.data** - This dataset contains 178 wine variations across 3 different classes (types of grape). This was downloaded from the UC Irvine ML repository at https://archive.ics.uci.edu/dataset/109/wine

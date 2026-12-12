@@ -34,9 +34,8 @@ class TestPCAValidation(unittest.TestCase):
 
     def test_invalid_n_components_raises_value_error(self) -> None:
         for bad_n in (0, -1, -5, 1.5, "2", None, True, False):
-            with self.subTest(n_components=bad_n):
-                with self.assertRaises(ValueError):
-                    PCA(n_components=bad_n)
+            with self.subTest(n_components=bad_n), self.assertRaises(ValueError):
+                PCA(n_components=bad_n)
 
     def test_train_invalid_inputs_raise_value_error(self) -> None:
         pca = PCA(n_components=2)
@@ -128,8 +127,12 @@ class TestPCAAnalyticalExamples(unittest.TestCase):
 
         pca_full = PCA(n_components=2).train(X)
         np.testing.assert_allclose(pca_full.mean, [2.5, 2.5])
-        np.testing.assert_allclose(pca_full.explained_variance, [10.0 / 3.0, 0.0], atol=1e-12)
-        np.testing.assert_allclose(pca_full.explained_variance_ratio, [1.0, 0.0], atol=1e-12)
+        np.testing.assert_allclose(
+            pca_full.explained_variance, [10.0 / 3.0, 0.0], atol=1e-12
+        )
+        np.testing.assert_allclose(
+            pca_full.explained_variance_ratio, [1.0, 0.0], atol=1e-12
+        )
 
         expected_axis = np.array([1.0, 1.0]) / np.sqrt(2.0)
         self.assertAlmostEqual(
@@ -306,7 +309,9 @@ class TestPCAContractAndDeterminism(unittest.TestCase):
 
         np.testing.assert_array_equal(pca_1.mean, pca_2.mean)
         np.testing.assert_array_equal(pca_1.components, pca_2.components)
-        np.testing.assert_array_equal(pca_1.explained_variance, pca_2.explained_variance)
+        np.testing.assert_array_equal(
+            pca_1.explained_variance, pca_2.explained_variance
+        )
         np.testing.assert_array_equal(
             pca_1.explained_variance_ratio,
             pca_2.explained_variance_ratio,
