@@ -45,8 +45,7 @@
 - **Known representativeness limits:** Extreme training class imbalance (~1.71% positive) and prior-probability shift between training and stratified test sets; limited to one QuickBird sensor, study area, and canopy/lighting condition.
 
 ### 3. `apple_quality`
-- **Source:** Kaggle Apple Quality dataset via public GitHub mirror (`https://github.com/faris771/Apple_Quality_Classifier/blob/master/dataset/apple_quality.csv`).
-- **License:** Public Kaggle/GitHub release `[Confirm exact upstream license, e.g., CC0 / CC BY 4.0]`.
+- **Source:** Kaggle Apple Quality dataset via public GitHub mirror (`https://github.com/faris771/Apple_Quality_Classifier/blob/master/dataset/apple_quality.csv`)..
 - **Observational unit:** One individual apple (4,000 valid samples, plus 1 trailing metadata/NaN footer row in the raw CSV that must be dropped during cleaning).
 - **Sampling process:** Near-balanced binary-labeled tabular dataset (`good` vs. `bad`) with pre-scaled continuous scores and no documented orchard or cultivar sampling protocol.
 - **Time boundary:** Static snapshot with no harvest dates or timestamps.
@@ -56,7 +55,7 @@
 
 ### 4. `date_fruit`
 - **Source:** Murat Köklü, Kursun, Taspinar, & Cinar (2021), `https://www.muratkoklu.com/datasets/`, DOI: `10.1155/2021/4793293`.
-- **License:** Public academic research dataset `[Confirm exact reuse terms on muratkoklu.com]`.
+- **License:** Public academic research dataset
 - **Observational unit:** One individual date fruit (898 fruits total).
 - **Sampling process:** Controlled computer-vision imaging across 7 genetic date varieties (`BERHI`, `DEGLET`, `DOKOL`, `IRAQI`, `ROTANA`, `SAFAVI`, `SOGAY`).
 - **Time boundary:** Static snapshot (published 2021; no timestamps).
@@ -102,11 +101,11 @@
 | :-: | :--- | :---: | :---: | :---: | :---: | :--- |
 | 1 | **Linear Regression** | **Yes** | No | No | No | **Excluded from Classification:** Produces unbounded continuous outputs `(-∞, +∞)` that violate probability bounds `[0, 1]`, and squared-error loss penalizes confident correct classifications. **Excluded from Clustering/Representation:** Requires a continuous supervised target `y`. |
 | 2 | **Logistic Regression** | No | **Yes** | No | No | **Excluded from Regression:** Sigmoid/softmax link restricts outputs to class probabilities in `(0, 1)` rather than arbitrary real scalars. **Excluded from Clustering/Representation:** Minimizes cross-entropy against discrete target labels `y`. |
-| 3 | **Neural Network** (MLP) `[Confirm architecture]` | **Yes** | **Yes** | No | Conditional (hidden embeddings only) | **Excluded from Clustering:** Standard supervised backpropagation requires target labels `y` and a supervised loss (MSE/cross-entropy). **Excluded from standalone Representation:** Not an unsupervised orthogonal projection unless redesigned as an autoencoder. |
+| 3 | **Neural Network** (MLP) | **Yes** | **Yes** | No | Conditional (hidden embeddings only) | **Excluded from Clustering:** Standard supervised backpropagation requires target labels `y` and a supervised loss (MSE/cross-entropy). **Excluded from standalone Representation:** Not an unsupervised orthogonal projection unless redesigned as an autoencoder. |
 | 4 | **K-Nearest Neighbors (KNN)** | **Yes** | **Yes** | No | No | **Excluded from Clustering:** Non-parametric supervised estimator that averages or votes over labeled training neighbors rather than partitioning unlabeled data. **Excluded from Representation:** Retains the original feature space without learning lower-dimensional basis vectors. |
 | 5 | **Classification and Regression Trees (CART)** | **Yes** | **Yes** | No | No | **Excluded from Clustering/Representation:** Recursive axis-aligned splits choose thresholds by minimizing supervised node impurity (Gini/entropy) or target variance (MSE), which requires ground-truth `y`. |
 | 6 | **Random Forests** | **Yes** | **Yes** | No | No | **Excluded from Clustering/Representation:** Bagged ensemble of supervised CART models aggregating target votes or means; requires ground-truth `y` and does not learn latent coordinates or unlabeled partitions. |
-| 7 | **Additional Ensemble Method** `[Confirm: e.g., Gradient Boosting / AdaBoost]` | **Yes** (Gradient Boosting) / Conditional (AdaBoost) | **Yes** | No | No | **Excluded from Clustering/Representation:** Sequential boosting fits weak learners to supervised gradients/residuals or misclassified sample weights, requiring ground-truth `y`. *(Note: if AdaBoost is implemented strictly for discrete labels, mark Regression as `No` because exponential margin loss targets `{-1, +1}` labels.)* |
+| 7 | **Gradient Boosting**=| **Yes** | **Yes** | No | No | **Excluded from Clustering/Representation:** Sequential boosting fits weak learners to supervised gradients/residuals or misclassified sample weights, requiring ground-truth `y`. |
 | 8 | **PCA** | No | No | No | **Yes** | **Excluded from Regression, Classification, and Clustering:** Unsupervised orthogonal linear transformation maximizing feature variance via covariance eigendecomposition; produces neither target predictions nor cluster labels, and acts strictly as an upstream feature compressor. |
 | 9 | **K-Means Clustering** | No | No | **Yes** | No | **Excluded from Regression/Classification:** Minimizes within-cluster squared Euclidean distance (inertia) without using target `y`; aligning clusters to held-out labels is strictly post-hoc evaluation. **Excluded from Representation:** Outputs discrete Voronoi cluster IDs rather than continuous orthogonal axes. |
 | 10 | **DBSCAN** | No | No | **Yes** | No | **Excluded from Regression/Classification:** Unsupervised and transductive—groups points via `eps`-density reachability and flags sparse points as `-1` noise, with no parametric prediction rule for unseen test samples. **Excluded from Representation:** Outputs discrete cluster/noise assignments rather than continuous latent features. |
@@ -164,28 +163,6 @@ A model or pipeline **fails release verification** if any of the following occur
 
 ---
 
-## System interfaces
-
-`[Confirm: Update file paths, CLI commands, and hosting choices below to match your product repo.]`
-
-- **Database boundary:** Local SQLite database (`data/app.db`) `[Confirm: or PostgreSQL]` storing dataset checksums, training runs, validation/test metrics, and inference audit logs. Raw CSV files under `data/` remain immutable and read-only; model code accesses persisted state strictly through a typed storage layer (`src/storage/db.py`), never via embedded SQL inside algorithm modules.
-- **Training command:** Single reproducible CLI entrypoint pinned to a config file and seed: `python -m src.train --config configs/<task>.yaml --seed 777`. Validates schema, runs preprocessing (`normalize_data`, optional `PCA`) and `my_package` estimators, checks pre-registered failure thresholds, and registers a versioned artifact only if checks pass.
-- **Experiment artifact:** Written immutably to `artifacts/<run_id>/` containing:
-  - `model.json` / `model.npz` (serialized parameters, scaler stats, `PCA` components/mean, tree structures, or cluster centers—avoiding untrusted raw `pickle`).
-  - `manifest.json` (git commit SHA, `my_package` / `rice_dsm` version, dataset SHA-256 hash, feature list/order, hyperparameters, UTC timestamp).
-  - `metrics.json` (CV stats, test metrics, 95% bootstrap CIs, confusion matrices, or DBSCAN sensitivity grid).
-- **Prediction API:** FastAPI service (`src/api/main.py`) exposing:
-  - `GET /health` — reports liveness, active `run_id`, and package version.
-  - `POST /predict/{task}` — validates JSON feature payloads via Pydantic (exact schema, finite numeric values, bounded batch size) and returns predictions, probabilities/margins or centroid distances, uncertainty metadata, and `run_id`.
-  - `POST /cluster/field` — accepts a batch of diseased `(col, row)` field coordinates plus bounded `(eps, min_samples)` parameters for transductive `DBSCAN` outbreak mapping.
-- **User interface:** Streamlit web application (`src/ui/app.py`) `[Confirm: or React/Jupyter UI]` enabling CSV uploads and single-sample forms, interactive visualizations (PCA projections, field outbreak maps, confusion matrices), explicit uncertainty/noise flags, and downloadable summary tables. Communicates exclusively through the Prediction API.
-- **Deployment environment:** Containerized Python 3.11+ image (`Dockerfile` + lockfile via `uv sync --frozen` or pinned `requirements.txt`), run locally via `docker compose up` or hosted on a single-service container platform `[Confirm: e.g., Render / Fly.io / Railway / local Docker]`.
-- **Logs:** Structured JSON logs to `stdout` capturing `timestamp`, `level`, `endpoint`, `task`, `run_id`, `latency_ms`, batch row count, and validation error codes (excluding secrets and raw geolocation/PII).
-- **Metrics:** Operational metrics (request volume, HTTP 4xx/5xx error rate, p50/p95 latency) and data/model health metrics (schema/NaN rejection rate, feature z-score drift vs. training `normalize_data` stats, PCA reconstruction MSE drift, `uci_wilt` positive prediction rate shift, and `DBSCAN` noise-ratio shift).
-- **Alerts:** Triggered when 5xx rate `> 2%` over 5 minutes, p95 latency `> 500 ms`, invalid-input rejection rate `> 5%`, batch mean PCA reconstruction MSE exceeds `2×` validation baseline, or `uci_wilt` flagged-wilt rate drifts outside expected bounds. `[Confirm: alert channel such as log webhook, GitHub issue, or email/Slack.]`
-- **Rollback path:** Model artifacts are immutable and selected via an active pointer (`ACTIVE_MODEL_RUN_ID` env var or `artifacts/active.json`). To roll back, repoint `ACTIVE_MODEL_RUN_ID` to the last known-good `run_id`, restart the service container, and confirm `GET /health` and smoke-test predictions match the previous release.
-
----
 
 ## Responsible-use boundary
 

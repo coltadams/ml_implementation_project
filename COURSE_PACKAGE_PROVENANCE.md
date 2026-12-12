@@ -2,8 +2,8 @@
 
 ## Reviewed dependency
 
-- Release tag: `v1.0.0`
-- Git commit: `074c68cf4fbbb554528e0c8485ed5de68dcf33d6`
+- Release tag: `v1.0.1`
+- Git commit: `240659d6032af66b639f95faedf2d658044f520c`
 - Lockfile revision: `b2273932b739516263e4fe78fd6d3db54d0530cb` (`uv.lock`)
 
 ## Shared components used
